@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 
+export const dynamic = 'force-dynamic';
+
 export default function ProjectBudgetsPage() {
     const params = useParams();
     const projectId = params.id as string;
