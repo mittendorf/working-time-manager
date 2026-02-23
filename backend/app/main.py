@@ -69,3 +69,10 @@ def create_daily_log(project_id: UUID, log: schemas.DailyLogCreate, db: Session 
 @app.get("/api/dashboard/summary", response_model=schemas.DashboardSummaryResponse)
 def get_dashboard_summary(db: Session = Depends(get_db)):
     return crud.get_dashboard_summary(db)
+
+@app.get("/api/projects/{project_id}/variance", response_model=schemas.ProjectVarianceResponse)
+def read_project_variance(project_id: UUID, db: Session = Depends(get_db)):
+    db_project = crud.get_project(db, project_id=project_id)
+    if db_project is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return crud.get_project_variance(db, project_id=project_id)

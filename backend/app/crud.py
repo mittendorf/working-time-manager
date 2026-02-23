@@ -125,3 +125,65 @@ def get_dashboard_summary(db: Session):
         projects=project_results,
         monthly=monthly_results
     )
+
+def get_project_variance(db: Session, project_id: UUID):
+    budgets = db.query(models.MonthlyBudget).filter(models.MonthlyBudget.project_id == project_id).all()
+    logs = db.query(models.DailyLog).filter(models.DailyLog.project_id == project_id).all()
+
+    total_budget = sum(b.target_hours for b in budgets)
+    total_worked = sum(l.worked_hours for l in logs)
+    
+    total_variance = schemas.VarianceTotal(
+        target_hours=total_budget,
+        worked_hours=total_worked,
+        diff=total_worked - total_budget
+    )
+
+    monthly_worked_map = {}
+    for l in logs:
+        ym = l.date.strftime("%Y-%m")
+        monthly_worked_map[ym] = monthly_worked_map.get(ym, 0.0) + l.worked_hours
+
+    budget_map = {b.year_month: b.target_hours for b in budgets}
+    all_yms = sorted(list(set(list(budget_map.keys()) + list(monthly_worked_map.keys()))))
+    
+    monthly_variances = []
+    for ym in all_yms:
+        tgt = budget_map.get(ym, 0.0)
+        wrk = monthly_worked_map.get(ym, 0.0)
+        monthly_variances.append(schemas.VarianceMonthly(
+            year_month=ym,
+            target_hours=tgt,
+            worked_hours=wrk,
+            diff=wrk - tgt
+        ))
+
+    cumulative_variances = []
+    remaining_w = total_worked
+    accum_budget = 0.0
+    accum_worked = 0.0
+
+    for i, ym in enumerate(all_yms):
+        tgt = budget_map.get(ym, 0.0)
+        accum_budget += tgt
+        
+        if i == len(all_yms) - 1:
+            allocate = remaining_w
+        else:
+            allocate = min(remaining_w, tgt)
+        
+        remaining_w -= allocate
+        accum_worked += allocate
+        
+        cumulative_variances.append(schemas.VarianceCumulative(
+            year_month=ym,
+            target_hours=accum_budget,
+            worked_hours=accum_worked,
+            diff=accum_worked - accum_budget
+        ))
+
+    return schemas.ProjectVarianceResponse(
+        total=total_variance,
+        monthly=monthly_variances,
+        cumulative=cumulative_variances
+    )

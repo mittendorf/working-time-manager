@@ -37,7 +37,9 @@ export default async function ProjectsPage() {
                         <li key={p.id} className="p-6 hover:bg-gray-50 flex items-center justify-between">
                             <div>
                                 <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-3">
-                                    {p.code}
+                                    <Link href={`/projects/${p.id}`} className="hover:underline text-blue-700">
+                                        {p.code}
+                                    </Link>
                                     <span className={`px-2 py-0.5 text-xs rounded-full ${p.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
                                         {p.status}
                                     </span>

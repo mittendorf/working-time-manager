@@ -73,3 +73,26 @@ class DashboardMonthlyStatus(BaseModel):
 class DashboardSummaryResponse(BaseModel):
     projects: List[DashboardProjectStatus]
     monthly: List[DashboardMonthlyStatus]
+
+# Variance Details
+class VarianceTotal(BaseModel):
+    target_hours: float
+    worked_hours: float
+    diff: float
+
+class VarianceMonthly(BaseModel):
+    year_month: str
+    target_hours: float
+    worked_hours: float
+    diff: float
+
+class VarianceCumulative(BaseModel):
+    year_month: str
+    target_hours: float
+    worked_hours: float
+    diff: float
+
+class ProjectVarianceResponse(BaseModel):
+    total: VarianceTotal
+    monthly: List[VarianceMonthly]
+    cumulative: List[VarianceCumulative]
