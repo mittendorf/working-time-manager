@@ -9,6 +9,7 @@ services:
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:8000
       - INTERNAL_API_URL=http://backend:8000
+      - API_SHARED_KEY=${API_SHARED_KEY:-default_secret_key}
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -22,6 +23,7 @@ services:
       - "8000:8000"
     environment:
       - DATABASE_URL=postgresql://user:password@db:5432/working_time_db
+      - API_SHARED_KEY=${API_SHARED_KEY:-default_secret_key}
     volumes:
       - ./backend:/app
     depends_on:

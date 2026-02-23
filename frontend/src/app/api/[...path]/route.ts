@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { NextRequest, NextResponse } from "next/server";
 
 const BACKEND_URL = process.env.INTERNAL_API_URL || "http://backend:8000";
+const API_SHARED_KEY = process.env.API_SHARED_KEY || "default_secret_key";
 
 async function proxy(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
     // BFF Security: verify session before proxying to backend
@@ -19,6 +20,7 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
             method: request.method,
             headers: {
                 "Content-Type": request.headers.get("Content-Type") || "application/json",
+                "x-api-key": API_SHARED_KEY,
             },
         };
 

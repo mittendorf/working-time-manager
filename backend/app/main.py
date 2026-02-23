@@ -1,15 +1,24 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Security
+from fastapi.security.api_key import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from uuid import UUID
 from datetime import date
 from typing import List
+import os
 from . import crud, models, schemas
 from .database import engine, get_db
 
 models.Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Working Time Manager API")
+API_SHARED_KEY = os.getenv("API_SHARED_KEY", "default_secret_key")
+api_key_header = APIKeyHeader(name="x-api-key", auto_error=True)
+
+async def verify_api_key(api_key: str = Security(api_key_header)):
+    if api_key != API_SHARED_KEY:
+        raise HTTPException(status_code=403, detail="Forbidden: Invalid API Key")
+
+app = FastAPI(title="Working Time Manager API", dependencies=[Depends(verify_api_key)])
 
 app.add_middleware(
     CORSMiddleware,
