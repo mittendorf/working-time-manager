@@ -78,6 +78,33 @@ def create_daily_log(db: Session, project_id: UUID, log: schemas.DailyLogCreate)
     db.refresh(db_log)
     return db_log
 
+def delete_project(db: Session, project_id: UUID):
+    db_project = get_project(db, project_id)
+    if db_project:
+        db.delete(db_project)
+        db.commit()
+    return db_project
+
+def delete_monthly_budget(db: Session, project_id: UUID, year_month: str):
+    db_budget = db.query(models.MonthlyBudget).filter(
+        models.MonthlyBudget.project_id == project_id,
+        models.MonthlyBudget.year_month == year_month
+    ).first()
+    if db_budget:
+        db.delete(db_budget)
+        db.commit()
+    return db_budget
+
+def delete_daily_log(db: Session, project_id: UUID, log_id: UUID):
+    db_log = db.query(models.DailyLog).filter(
+        models.DailyLog.project_id == project_id,
+        models.DailyLog.id == log_id
+    ).first()
+    if db_log:
+        db.delete(db_log)
+        db.commit()
+    return db_log
+
 def get_dashboard_summary(db: Session):
     # Process project overall summary
     projects = db.query(models.Project).all()

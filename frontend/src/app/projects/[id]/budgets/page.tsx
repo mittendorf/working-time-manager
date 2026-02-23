@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
+import DeleteButton from "@/components/DeleteButton";
 
 export const dynamic = 'force-dynamic';
 
@@ -148,7 +149,16 @@ export default function ProjectBudgetsPage() {
                             {budgets.map(b => (
                                 <li key={b.year_month} className="p-4 flex justify-between items-center hover:bg-gray-50">
                                     <span className="font-medium text-gray-800">{b.year_month}</span>
-                                    <span className="text-blue-600 font-bold">{b.target_hours.toFixed(1)} h</span>
+                                    <div className="flex items-center gap-4">
+                                        <span className="text-blue-600 font-bold">{b.target_hours.toFixed(1)} h</span>
+                                        <DeleteButton
+                                            endpoint={`/api/projects/${projectId}/budgets/${b.year_month}`}
+                                            itemType={`予算（${b.year_month}）`}
+                                            onDelete={() => {
+                                                setBudgets(prev => prev.filter(item => item.year_month !== b.year_month));
+                                            }}
+                                        />
+                                    </div>
                                 </li>
                             ))}
                         </ul>

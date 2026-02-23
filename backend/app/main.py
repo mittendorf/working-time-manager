@@ -85,3 +85,24 @@ def read_project_variance(project_id: UUID, db: Session = Depends(get_db)):
     if db_project is None:
         raise HTTPException(status_code=404, detail="Project not found")
     return crud.get_project_variance(db, project_id=project_id)
+
+@app.delete("/api/projects/{project_id}")
+def delete_project(project_id: UUID, db: Session = Depends(get_db)):
+    db_project = crud.delete_project(db, project_id=project_id)
+    if not db_project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return {"ok": True}
+
+@app.delete("/api/projects/{project_id}/budgets/{year_month}")
+def delete_monthly_budget(project_id: UUID, year_month: str, db: Session = Depends(get_db)):
+    db_budget = crud.delete_monthly_budget(db, project_id=project_id, year_month=year_month)
+    if not db_budget:
+        raise HTTPException(status_code=404, detail="Budget not found")
+    return {"ok": True}
+
+@app.delete("/api/projects/{project_id}/logs/{log_id}")
+def delete_daily_log(project_id: UUID, log_id: UUID, db: Session = Depends(get_db)):
+    db_log = crud.delete_daily_log(db, project_id=project_id, log_id=log_id)
+    if not db_log:
+        raise HTTPException(status_code=404, detail="Log not found")
+    return {"ok": True}

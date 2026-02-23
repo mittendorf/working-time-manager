@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
+import DeleteButton from "@/components/DeleteButton";
 
 export const dynamic = 'force-dynamic';
 
@@ -144,7 +145,16 @@ export default function ProjectLogsPage() {
                             {logs.map(log => (
                                 <li key={log.id} className="p-4 flex justify-between items-center hover:bg-gray-50">
                                     <span className="font-medium text-gray-800">{log.date}</span>
-                                    <span className="text-blue-600 font-bold">{log.worked_hours} h</span>
+                                    <div className="flex items-center gap-4">
+                                        <span className="text-blue-600 font-bold">{log.worked_hours} h</span>
+                                        <DeleteButton
+                                            endpoint={`/api/projects/${projectId}/logs/${log.id}`}
+                                            itemType={`ログ（${log.date}）`}
+                                            onDelete={() => {
+                                                setLogs(prev => prev.filter(item => item.id !== log.id));
+                                            }}
+                                        />
+                                    </div>
                                 </li>
                             ))}
                         </ul>

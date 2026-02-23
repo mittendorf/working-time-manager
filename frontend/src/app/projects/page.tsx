@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { fetchFromAPI } from "@/lib/api";
 import Link from "next/link";
+import DeleteButton from "@/components/DeleteButton";
 
 export const dynamic = 'force-dynamic';
 
@@ -55,10 +56,11 @@ export default async function ProjectsPage() {
                                 </Link>
                                 <Link
                                     href={`/projects/${p.id}/budgets`}
-                                    className="text-gray-600 hover:text-gray-800 text-sm font-medium bg-gray-100 px-3 py-1.5 rounded-md"
+                                    className="text-gray-600 hover:text-gray-800 text-sm font-medium bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-md transition-colors"
                                 >
                                     Budgets
                                 </Link>
+                                <DeleteButton endpoint={`/api/projects/${p.id}`} itemType="プロジェクト" />
                             </div>
                         </li>
                     ))}
