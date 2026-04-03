@@ -57,6 +57,9 @@ def read_monthly_budgets(project_id: UUID, db: Session = Depends(get_db)):
 
 @app.put("/api/projects/{project_id}/budgets/{year_month}", response_model=schemas.MonthlyBudget)
 def update_monthly_budget(project_id: UUID, year_month: str, budget: schemas.MonthlyBudgetUpdate, db: Session = Depends(get_db)):
+    db_project = crud.get_project(db, project_id=project_id)
+    if db_project and db_project.status == "archived":
+        raise HTTPException(status_code=400, detail="Cannot modify a budget for an archived project.")
     return crud.update_monthly_budget(db, project_id=project_id, year_month=year_month, budget=budget)
 
 @app.get("/api/projects/{project_id}/logs", response_model=List[schemas.DailyLog])
@@ -72,6 +75,8 @@ def create_daily_log(project_id: UUID, log: schemas.DailyLogCreate, db: Session 
     # Validation: Date must be >= assignment_date
     if log.date < db_project.assignment_date:
         raise HTTPException(status_code=400, detail="Cannot log work before the project assignment date.")
+    if db_project.status == "archived":
+        raise HTTPException(status_code=400, detail="Cannot log work for an archived project.")
         
     return crud.create_daily_log(db=db, project_id=project_id, log=log)
 

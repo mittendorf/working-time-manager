@@ -85,7 +85,15 @@ export default function ProjectLogsPage() {
     if (!project) return <div className="p-8 text-red-500">Project not found</div>;
 
     return (
+        <div className="space-y-6">
+            {project.status === 'archived' && (
+                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 text-yellow-800">
+                    <p className="font-bold">Archived Project</p>
+                    <p className="text-sm">This project is archived and read-only. You cannot add or delete logs.</p>
+                </div>
+            )}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {project.status === 'active' && (
             <div className="md:col-span-1">
                 <div className="bg-white p-6 rounded-xl shadow border border-gray-100">
                     <h2 className="text-xl font-bold text-gray-900 mb-2">Log Hours</h2>
@@ -133,8 +141,9 @@ export default function ProjectLogsPage() {
                     </form>
                 </div>
             </div>
+            )}
 
-            <div className="md:col-span-2">
+            <div className={`md:col-span-${project.status === 'active' ? '2' : '3'}`}>
                 <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
                     <div className="p-4 border-b bg-gray-50">
                         <h3 className="font-semibold text-gray-800">Recent Logs</h3>
@@ -148,13 +157,15 @@ export default function ProjectLogsPage() {
                                     <span className="font-medium text-gray-800">{log.date}</span>
                                     <div className="flex items-center gap-4">
                                         <span className="text-blue-600 font-bold">{log.worked_hours} h</span>
-                                        <DeleteButton
-                                            endpoint={`/api/projects/${projectId}/logs/${log.id}`}
-                                            itemType={`ログ（${log.date}）`}
-                                            onDelete={() => {
-                                                setLogs(prev => prev.filter(item => item.id !== log.id));
-                                            }}
-                                        />
+                                        {project.status === 'active' && (
+                                            <DeleteButton
+                                                endpoint={`/api/projects/${projectId}/logs/${log.id}`}
+                                                itemType={`ログ（${log.date}）`}
+                                                onDelete={() => {
+                                                    setLogs(prev => prev.filter(item => item.id !== log.id));
+                                                }}
+                                            />
+                                        )}
                                     </div>
                                 </li>
                             ))}
@@ -162,6 +173,7 @@ export default function ProjectLogsPage() {
                     )}
                 </div>
             </div>
+        </div>
         </div>
     );
 }

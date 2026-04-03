@@ -90,7 +90,15 @@ export default function ProjectBudgetsPage() {
     if (!project) return <div className="p-8 text-red-500">Project not found</div>;
 
     return (
+        <div className="space-y-6">
+            {project.status === 'archived' && (
+                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 text-yellow-800">
+                    <p className="font-bold">Archived Project</p>
+                    <p className="text-sm">This project is archived and read-only. You cannot add or delete budgets.</p>
+                </div>
+            )}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {project.status === 'active' && (
             <div className="md:col-span-1">
                 <div className="bg-white p-6 rounded-xl shadow border border-gray-100">
                     <h2 className="text-xl font-bold text-gray-900 mb-2">Set Monthly Budget</h2>
@@ -136,8 +144,9 @@ export default function ProjectBudgetsPage() {
                     </form>
                 </div>
             </div>
+            )}
 
-            <div className="md:col-span-2">
+            <div className={`md:col-span-${project.status === 'active' ? '2' : '3'}`}>
                 <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
                     <div className="p-4 border-b bg-gray-50">
                         <h3 className="font-semibold text-gray-800">Monthly Targets</h3>
@@ -151,13 +160,15 @@ export default function ProjectBudgetsPage() {
                                     <span className="font-medium text-gray-800">{b.year_month}</span>
                                     <div className="flex items-center gap-4">
                                         <span className="text-blue-600 font-bold">{b.target_hours.toFixed(1)} h</span>
-                                        <DeleteButton
-                                            endpoint={`/api/projects/${projectId}/budgets/${b.year_month}`}
-                                            itemType={`予算（${b.year_month}）`}
-                                            onDelete={() => {
-                                                setBudgets(prev => prev.filter(item => item.year_month !== b.year_month));
-                                            }}
-                                        />
+                                        {project.status === 'active' && (
+                                            <DeleteButton
+                                                endpoint={`/api/projects/${projectId}/budgets/${b.year_month}`}
+                                                itemType={`予算（${b.year_month}）`}
+                                                onDelete={() => {
+                                                    setBudgets(prev => prev.filter(item => item.year_month !== b.year_month));
+                                                }}
+                                            />
+                                        )}
                                     </div>
                                 </li>
                             ))}
@@ -165,6 +176,7 @@ export default function ProjectBudgetsPage() {
                     )}
                 </div>
             </div>
+        </div>
         </div>
     );
 }

@@ -12,7 +12,8 @@ export default async function ProjectsPage() {
 
     let projects = [];
     try {
-        projects = await fetchFromAPI("/api/projects", { cache: "no-store" });
+        const allProjects = await fetchFromAPI("/api/projects", { cache: "no-store" });
+        projects = allProjects.filter((p: any) => p.status === "active");
     } catch (e) {
         console.error(e);
     }

@@ -39,6 +39,24 @@ export default function ProjectVariancePage() {
         loadData();
     }, [projectId]);
 
+    const handleArchive = async () => {
+        if (!confirm("Are you sure you want to archive this project? It will become read-only.")) return;
+        try {
+            const res = await fetch(`/api/projects/${projectId}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: "archived" })
+            });
+            if (res.ok) {
+                setProject({ ...project, status: "archived" });
+            } else {
+                alert("Failed to archive project");
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
     const formatDiff = (diff: number) => {
         if (Math.abs(diff) < 0.01) return { text: "不足無し", color: "text-gray-500", bg: "bg-gray-100" };
         if (diff > 0) return { text: `${diff.toFixed(1)}h 超過`, color: "text-red-700", bg: "bg-red-100" };
@@ -52,6 +70,12 @@ export default function ProjectVariancePage() {
 
     return (
         <div className="space-y-6">
+            {project.status === 'archived' && (
+                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 text-yellow-800">
+                    <p className="font-bold">Archived Project</p>
+                    <p className="text-sm">This project is archived and read-only. You cannot log hours or modify budgets.</p>
+                </div>
+            )}
             <div className="flex items-center justify-between border-b pb-4">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
@@ -64,7 +88,15 @@ export default function ProjectVariancePage() {
                         Assigned: {project.assignment_date}
                     </p>
                 </div>
-                <div className="flex space-x-3">
+                <div className="flex space-x-3 items-center">
+                    {project.status === 'active' && (
+                        <button
+                            onClick={handleArchive}
+                            className="bg-red-50 text-red-600 hover:bg-red-100 text-sm font-medium border border-red-200 px-4 py-2 rounded-md shadow-sm transition-colors"
+                        >
+                            Archive Project
+                        </button>
+                    )}
                     <Link
                         href={`/projects/${projectId}/logs`}
                         className="text-gray-600 hover:text-gray-900 text-sm font-medium bg-white border border-gray-300 px-4 py-2 rounded-md shadow-sm transition-colors"

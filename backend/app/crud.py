@@ -106,16 +106,15 @@ def delete_daily_log(db: Session, project_id: UUID, log_id: UUID):
     return db_log
 
 def get_dashboard_summary(db: Session):
-    # Process project overall summary
-    projects = db.query(models.Project).all()
+    # Process project overall summary (Active projects only for the project table)
+    active_projects = db.query(models.Project).filter(models.Project.status == "active").all()
     project_results = []
     
-    # We could do this purely in SQL but for simplicity doing logic here
-    # or combined queries:
+    # All budgets and logs for monthly overall summary (including archived projects)
     all_budgets = db.query(models.MonthlyBudget).all()
     all_logs = db.query(models.DailyLog).all()
     
-    for p in projects:
+    for p in active_projects:
         p_budgets = sum(b.target_hours for b in all_budgets if b.project_id == p.id)
         p_logs = sum(l.worked_hours for l in all_logs if l.project_id == p.id)
         project_results.append(schemas.DashboardProjectStatus(

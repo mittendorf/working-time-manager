@@ -43,6 +43,9 @@ export default async function RootLayout({
                       <Link href="/projects" className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium">
                         Projects
                       </Link>
+                      <Link href="/projects/archived" className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium text-nowrap">
+                        Archived Projects
+                      </Link>
                     </nav>
                   )}
                 </div>

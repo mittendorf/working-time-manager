@@ -8,7 +8,7 @@ class Project(Base):
     __tablename__ = "projects"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
-    code = Column(String, unique=True, index=True, nullable=False)
+    code = Column(String, index=True, nullable=False)
     assignment_date = Column(Date, nullable=False)
     status = Column(String, nullable=False, default="active") # active or archived
 
