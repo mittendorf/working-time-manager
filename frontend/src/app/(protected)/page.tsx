@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { fetchFromAPI } from "@/lib/api";
+import Link from "next/link";
 
 export const dynamic = 'force-dynamic';
 
@@ -84,7 +85,11 @@ export default async function Dashboard() {
                   <tbody className="divide-y divide-gray-200">
                     {data.projects.map((p: any) => (
                       <tr key={p.project_id}>
-                        <td className="px-3 py-3 whitespace-nowrap text-sm font-medium text-gray-900">{p.project_code}</td>
+                        <td className="px-3 py-3 whitespace-nowrap text-sm font-medium">
+                          <Link href={`/projects/${p.project_id}`} className="text-blue-600 hover:text-blue-800 hover:underline">
+                            {p.project_code}
+                          </Link>
+                        </td>
                         <td className="px-3 py-3 whitespace-nowrap text-sm text-right text-gray-500">{p.total_target_hours.toFixed(1)}h</td>
                         <td className="px-3 py-3 whitespace-nowrap text-sm text-right text-gray-500">{p.total_worked_hours.toFixed(1)}h</td>
                         <td className={`px-3 py-3 whitespace-nowrap text-sm text-right font-semibold ${p.deficit_hours > 0 ? 'text-red-500' : 'text-green-500'}`}>

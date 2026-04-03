@@ -10,6 +10,8 @@ services:
       - NEXT_PUBLIC_API_URL=http://localhost:8000
       - INTERNAL_API_URL=http://backend:8000
       - API_SHARED_KEY=${API_SHARED_KEY:-default_secret_key}
+    env_file:
+      - ./frontend/.env.local
     volumes:
       - ./frontend:/app
       - /app/node_modules

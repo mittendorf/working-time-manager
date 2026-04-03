@@ -31,7 +31,8 @@ export default function ProjectLogsPage() {
 
                 if (projectRes.ok && logsRes.ok) {
                     setProject(await projectRes.json());
-                    setLogs(await logsRes.json());
+                    const logsData = await logsRes.json();
+                    setLogs(logsData.sort((a: any, b: any) => b.date.localeCompare(a.date)));
                 } else {
                     setError("Failed to load project data");
                 }
@@ -72,7 +73,7 @@ export default function ProjectLogsPage() {
             // Update local state by either adding new or replacing existing for that date
             setLogs((prev) => {
                 const filtered = prev.filter(l => l.date !== newLog.date);
-                return [...filtered, newLog].sort((a, b) => a.date.localeCompare(b.date));
+                return [...filtered, newLog].sort((a, b) => b.date.localeCompare(a.date));
             });
             setHours("");
         } catch (err: any) {
